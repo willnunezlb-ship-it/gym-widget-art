@@ -1,4 +1,4 @@
-// Build 1.3.8 | Posted 1:56 AM, Jan 2, 2027
+// Build 1.3.9 | Posted 1:58 AM, Jan 2, 2027
 // Turns the orders of lettering.tsx into a finished PNG, in plain code, because Scripting can't make pictures
 // inside a widget. This is the slow part, so it only ever runs ahead of time, never on a tap.
 export type Order =
