@@ -1,3 +1,4 @@
+// Build 1.3.1 | Posted 8:27 PM, Jan 1, 2027
 import { Canvas, Image, ImageRenderer, Path, Rectangle, Script, ZStack } from "scripting"
 
 // One side of a card (background, dark layer and words) is made into one picture and kept.
