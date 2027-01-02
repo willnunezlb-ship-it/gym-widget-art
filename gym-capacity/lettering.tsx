@@ -1,4 +1,4 @@
-// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
+// Build 1.3.7 | Posted 1:44 AM, Jan 2, 2027
 import { Path, Script, Widget } from "scripting"
 import { pictureOf } from "./raster"
 import type { Area, Order } from "./raster"
@@ -9,7 +9,7 @@ import { BUILD, noteSide } from "./state"
 // If one isn't ready, the card gets it as SVG, which looks the same but takes Scripting longer.
 export type Part = { file: string; dark: boolean; x: number; y: number; w: number; h: number }
 export type Words = { key: string; width: number; height: number; draw: (ctx: any) => void; paint: (pen: any) => void }
-export type Layer = Area & { look: "fullColor" | "desaturated"; code?: string; file?: string }
+export type Layer = Area & { name: Name; look: "fullColor" | "desaturated"; code?: string; file?: string }
 export const fileOf = (name: string) => Script.directory + "/images/" + name
 
 const FOLDER = Path.join(FileManager.appGroupDocumentsDirectory, "gym-capacity-words")
@@ -27,7 +27,7 @@ function inkOf(color: string) { // "#fff" or "rgba(1,2,3,.4)"
 
 // Takes the same orders as the pen over the canvas, and sorts them into three layers:
 // under (dark bar tracks), bars (colored, so they go gray with the background), words
-const NAMES = ["under", "bars", "words"] as const, LOOKS = { under: "fullColor", bars: "desaturated", words: "fullColor" } as const
+export const NAMES = ["under", "bars", "words"] as const, LOOKS = { under: "fullColor", bars: "desaturated", words: "fullColor" } as const
 type Name = typeof NAMES[number]
 function sorted(words: Words) {
   const fresh = () => ({ orders: [] as Order[], edge: [1e9, 1e9, -1e9, -1e9] }), all = { under: fresh(), bars: fresh(), words: fresh() }, at = { x: 0, y: 0, k: 1 }
@@ -51,7 +51,7 @@ function sorted(words: Words) {
   return {
     at, layers: NAMES.filter(name => all[name].orders.length).map(name => {
       const [l, t, r, b] = all[name].edge, x = Math.max(0, Math.floor(at.x + l * at.k)), y = Math.max(0, Math.floor(at.y + t * at.k)) // whole points, so nothing blurs
-      return { look: LOOKS[name], orders: all[name].orders, area: { x, y, w: Math.min(words.width, Math.ceil(at.x + r * at.k)) - x, h: Math.min(words.height, Math.ceil(at.y + b * at.k)) - y } }
+      return { name, look: LOOKS[name], orders: all[name].orders, area: { x, y, w: Math.min(words.width, Math.ceil(at.x + r * at.k)) - x, h: Math.min(words.height, Math.ceil(at.y + b * at.k)) - y } }
     }),
   }
 }
@@ -82,7 +82,7 @@ export function layersOf(words: Words): { layers: Layer[] | null; ready: boolean
     const saved = find(words.key)
     if (saved) return { layers: saved, ready: true }
     const { at, layers } = sorted(words)
-    return { layers: layers.map(l => ({ ...l.area, look: l.look, code: svgOf(l.orders, at, l.area) })), ready: false }
+    return { layers: layers.map(l => ({ ...l.area, name: l.name, look: l.look, code: svgOf(l.orders, at, l.area) })), ready: false }
   } catch (e) {
     noteSide(where() + " words", "failed, " + String(e))
     return { layers: null, ready: false }
@@ -103,7 +103,7 @@ export function saveSides(all: Words[]) {
       const { at, layers } = sorted(words), pictures = layers.map(l => pictureOf(l.orders, at, l.area))
       step = "writing"
       if (!FileManager.existsSync(FOLDER)) FileManager.createDirectorySync(FOLDER, true)
-      const side: Side = { key: words.key, layers: layers.map((l, i) => ({ ...l.area, look: l.look, file: nameOf(words.key) + "-" + i + ".png" })) }
+      const side: Side = { key: words.key, layers: layers.map((l, i) => ({ ...l.area, name: l.name, look: l.look, file: nameOf(words.key) + "-" + i + ".png" })) }
       side.layers.forEach((l, i) => {
         FileManager.writeAsDataSync(pathOf(l.file!), Data.fromUint8Array(pictures[i])!)
         if (!FileManager.existsSync(pathOf(l.file!))) throw new Error("the file isn't there")

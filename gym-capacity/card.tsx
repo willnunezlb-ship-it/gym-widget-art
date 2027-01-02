@@ -1,13 +1,13 @@
-// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
+// Build 1.3.7 | Posted 1:44 AM, Jan 2, 2027
 import { Button, Canvas, Image, Rectangle, SVG, Text, ZStack } from "scripting"
 import { FlipIntent, RefreshIntent } from "./app_intents"
 import { cardOf } from "./layout"
 import { fileOf, layersOf, saveSides } from "./lettering"
 import type { Layer } from "./lettering"
-import { BUILD } from "./state"
+import { BUILD, tapTime } from "./state"
 import type { Size } from "./state"
 
-const NAVY = "#0B1E45", SLIDE = 0.45 // seconds
+const NAVY = "#0B1E45", SLIDE = 0.3 // seconds
 const box = (width: number, height: number) => ({ width, height, alignment: "topLeading" as const })
 
 // Puts a view at x, y without moving anything else
@@ -23,19 +23,28 @@ export function prepareCard({ state, now, size, width, height, hurry }: Props) {
   const card = cardOf(state, now, size, width, height), v = card.big ? 0 : card.view
   if (!hurry) saveSides((card.big ? [0] : [0, 1]).map(v => card.words(v)))
   const { layers, ready } = layersOf(card.words(v))
-  return { ready, view: <GymCard card={card} layers={layers} size={size} width={width} height={height} /> }
+  const took = tapTime(), note = BUILD + (took == null ? "" : " \u00b7 " + took + " ms") + (ready ? "" : " \u00b7 not saved")
+  return { ready, view: <GymCard card={card} note={note} layers={layers} size={size} width={width} height={height} /> }
 }
 
-export function GymCard({ card, layers, size, width, height }: { card: any; layers: Layer[] | null; size: Size; width: number; height: number }) {
+export function GymCard({ card, note, layers, size, width, height }: { card: any; note: string; layers: Layer[] | null; size: Size; width: number; height: number }) {
   const whole = box(width, height), bear = card.bear(card.view)
 
   // A tap slides this side out of the top while the other one slides up from the bottom, both at once.
   // Both stay solid and edge to edge. iOS's own push also fades them, which dims them toward the navy behind.
-  const slide = (v: 0 | 1) => card.view === v ? (
+  // The words slide in the same way, but inside the button: iOS dims what a button holds while a finger is on it,
+  // before any of our code runs. (Pictures in the desaturated look can't go there, because they break the button.)
+  const slide = (v: 0 | 1, what: any) => card.view === v ? (
     <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" frame={whole} transition={Transition.asymmetric(Transition.move("bottom"), Transition.move("top"))}>
-      {face(v)}
+      {what}
     </ZStack>
   ) : null
+  const stage = (key: string, what: (v: 0 | 1) => any) => (
+    <ZStack key={key} alignment="topLeading" frame={whole} clipped animation={{ animation: Animation.smooth({ duration: SLIDE }), value: card.view }}>
+      {slide(0, what(0))}
+      {slide(1, what(1))}
+    </ZStack>
+  )
 
   // A side is its background, the layers over it and the bear
   const face = (v: 0 | 1) => {
@@ -43,6 +52,7 @@ export function GymCard({ card, layers, size, width, height }: { card: any; laye
     return (
       <ZStack key="side" alignment="topLeading" frame={whole}>
         {parts(v)}
+        {card.big ? lettersOf(v) : null}
         {size === "small" ? null : (
           <ZStack key="bear" alignment="topLeading" offset={{ x: paw.x, y: paw.y }}>
             <ZStack key="spin" animation={{ animation: Animation.easeOut(0.6), value: card.spin }}>
@@ -54,6 +64,14 @@ export function GymCard({ card, layers, size, width, height }: { card: any; laye
     )
   }
 
+  const layer = (l: Layer) => (
+    <ZStack key={l.name} alignment="topLeading" offset={{ x: l.x, y: l.y }}>
+      {l.file
+        ? <Image key="picture" filePath={l.file} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />
+        : <SVG key="picture" code={l.code!} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />}
+    </ZStack>
+  )
+
   // The layers are pictures. Only if they couldn't be written are the words drawn live.
   const parts = (v: 0 | 1) => (
     <ZStack key="parts" alignment="topLeading" frame={whole}>
@@ -63,37 +81,30 @@ export function GymCard({ card, layers, size, width, height }: { card: any; laye
           {p.dark ? <Image filePath={fileOf("black.png")} resizable frame={{ width: p.w, height: p.h }} contentTransition="identity" widgetAccentedRenderingMode="fullColor" /> : null}
         </ZStack>
       ))}
-      {layers
-        ? layers.map((l, i) => (
-          <ZStack key={"layer" + i} alignment="topLeading" offset={{ x: l.x, y: l.y }}>
-            {l.file
-              ? <Image key="picture" filePath={l.file} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />
-              : <SVG key="picture" code={l.code!} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />}
-          </ZStack>
-        ))
-        : <Canvas opaque={false} frame={{ width, height }} draw={card.words(v).draw} />}
+      {(layers ?? []).filter(l => l.name !== "words").map(layer)}
     </ZStack>
   )
+  const lettersOf = (v: 0 | 1) => layers
+    ? <ZStack key="letters" alignment="topLeading" frame={whole}>{layers.filter(l => l.name === "words").map(layer)}</ZStack>
+    : <Canvas key="letters" opaque={false} frame={{ width, height }} draw={card.words(v).draw} />
 
-  // The tap areas are clear and lie over the card, so a press has nothing to light up
+  // Clear, and in front of everything else in its button, so the whole area takes the tap
   const tap = (w: number, h: number) => <Rectangle fill="rgba(0, 0, 0, 0.001)" frame={{ width: w, height: h }} contentShape="rect" />
 
   return (
     <ZStack alignment="topLeading" frame={whole} clipped widgetBackground={NAVY}>
-      {card.big ? face(0) : (
-        <ZStack key="stage" alignment="topLeading" frame={whole} clipped animation={{ animation: Animation.smooth({ duration: SLIDE }), value: card.view }}>
-          {slide(0)}
-          {slide(1)}
-        </ZStack>
-      )}
+      {card.big ? face(0) : stage("stage", v => card.view === v ? face(v) : null)}
       {/* Only while we're changing things: take this block out at the end */}
       <ZStack key="build" alignment="bottomTrailing" frame={{ width, height, alignment: "bottomTrailing" }} offset={{ x: -18, y: -5 }}>
-        <Text font={9} fontWeight="bold" foregroundStyle="black" offset={{ x: 0.7, y: 0.7 }}>{BUILD}</Text>
-        <Text font={9} fontWeight="bold" foregroundStyle="white">{BUILD}</Text>
+        <Text font={9} fontWeight="bold" foregroundStyle="black" offset={{ x: 0.7, y: 0.7 }}>{note}</Text>
+        <Text font={9} fontWeight="bold" foregroundStyle="white">{note}</Text>
       </ZStack>
       {card.big ? null : (
         <Button key="flip" intent={FlipIntent({ size })} buttonStyle="plain" accessibilityLabel={card.label(card.view) + (card.view ? ". Show the gyms" : ". Show Drake Stadium")}>
-          {tap(width, height)}
+          <ZStack alignment="topLeading" frame={whole}>
+            {stage("letters", v => card.view === v ? lettersOf(v) : null)}
+            {tap(width, height)}
+          </ZStack>
         </Button>
       )}
       {size === "small" ? null : (
