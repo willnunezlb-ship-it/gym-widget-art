@@ -1,6 +1,6 @@
-// Build 1.3.3 | Posted 12:59 AM, Jan 2, 2027
+// Build 1.3.4 | Posted 1:16 AM, Jan 2, 2027
 // What the phone remembers between two drawings. Small on purpose: a tap loads this.
-export const BUILD = "1.3.3" // the same number as in script.json
+export const BUILD = "1.3.4" // the same number as in script.json
 export type Size = "small" | "medium" | "large"
 type State = { counts: any[] | null; hours: Record<string, string> | null; down: Record<string, boolean>; view: Record<string, number>; spin: number }
 
@@ -55,10 +55,10 @@ export function timerText(): string | null {
   }).join("\n\n")
 }
 
-// How the last try at one merged picture went, for each place and size. "started" alone means iOS stopped it midway.
-const MERGES = "gym.merge." + BUILD
-export function noteMerge(where: string, text: string) { try { Storage.set(MERGES, { ...(Storage.get<Record<string, string>>(MERGES) ?? {}), [where]: text }) } catch {} }
-export function mergeText(): string | null {
-  const all = Object.entries(Storage.get<Record<string, string>>(MERGES) ?? {})
+// How writing the words as pictures last went, for each place and size
+const SIDES = "gym.sides." + BUILD
+export function noteSide(where: string, text: string) { try { Storage.set(SIDES, { ...(Storage.get<Record<string, string>>(SIDES) ?? {}), [where]: text }) } catch {} }
+export function sideText(): string | null {
+  const all = Object.entries(Storage.get<Record<string, string>>(SIDES) ?? {})
   return all.length ? all.map(([where, text]) => where + ": " + text).join("\n") : null
 }

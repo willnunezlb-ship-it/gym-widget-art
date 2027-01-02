@@ -1,4 +1,4 @@
-// Build 1.3.3 | Posted 12:59 AM, Jan 2, 2027
+// Build 1.3.4 | Posted 1:16 AM, Jan 2, 2027
 // @ts-nocheck
 // Where everything stands on a card of a given size.
 import { H0, W0, penOf, words } from "./drawing"
@@ -13,10 +13,10 @@ export function cardOf(state, now, size, w, h) { // all that the screen code nee
     view, big, spin: state.spin ?? 0, label: v => spoken({ ...d, view: v }),
     pictures: v => big ? [{ file: file(d.scene.pic), dark: shut(0), x: left, y: top, w: W * k, h: 181 * k }, { file: file(d.drake.pic), dark: shut(1), x: left, y: top + 181 * k, w: W * k, h: 177 * k }]
       : [{ file: file(v ? d.drake.pic : d.scene.pic), dark: shut(v), x: 0, y: 0, w, h }],
-    words: v => ({ // the key holds all that the words show, so the same words give the same picture
-      key: JSON.stringify([1, size, v, w, h, d.scene, d.gyms, d.why, d.drake, d.track, d.none, d.note, d.both]), width: w, height: h,
-      draw: ctx => { const c = penOf(ctx); c.translate(lx, ly); c.scale(f, f); words(c, { ...d, view: v }); },
-    }),
+    words: v => { // paint writes with any pen, draw with the one over the app's canvas
+      const paint = c => { c.translate(lx, ly); c.scale(f, f); words(c, { ...d, view: v }); };
+      return { width: w, height: h, paint, draw: ctx => paint(penOf(ctx)) };
+    },
     bear: v => ({ x: lx + pawOf(v).x * f, y: ly + pawOf(v).y * f, w: 24 * f, h: 23 * f }),
     gyms: d.gyms.map(g => ({ name: g.name, text: g.pct != null ? g.pct + "%" : g.open ? "Open" : "Closed" })), drake: d.drake.open ? "Open" : "Closed",
   };
