@@ -5,6 +5,7 @@ import { fileOf, sideOf } from "./lettering"
 import type { Size } from "./state"
 
 const NAVY = "#0B1E45", HALF = 0.3 // seconds for half a turn
+const EDGE = 0.0001 // how wide a side is when it is seen from its edge: too thin to show
 const box = (width: number, height: number) => ({ width, height, alignment: "topLeading" as const })
 
 // Puts a view at x, y without moving anything else
@@ -24,17 +25,16 @@ export async function prepareCard({ state, now, size, width, height }: Props) {
 export function GymCard({ card, sides, size, width, height }: { card: any; sides: (string | null)[]; size: Size; width: number; height: number }) {
   const whole = box(width, height), bear = card.bear(card.view)
 
-  // A turn has two halves. The side that was showing turns away, and then the other one turns in.
-  // At a quarter turn a side is edge on and can't be seen, so the sides never cross.
+  // A turn has two halves. The side that was showing narrows to its edge, and then the other one opens from there.
+  // It is made of flat movements only, like the bear's spin, because a widget doesn't play a turn in 3D.
   const turn = (v: 0 | 1, side: any) => {
     const front = card.view === v
-    const spin = front ? Animation.easeOut(HALF).delay(HALF) : Animation.easeIn(HALF)
+    const curve = front ? Animation.easeOut(HALF).delay(HALF) : Animation.easeIn(HALF)
     return (
-      <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" animation={{ animation: spin, value: card.view }}>
-        <ZStack key="turn" alignment="topLeading" rotation3DEffect={{ degrees: front ? 0 : v ? -90 : 90, axis: { x: 0, y: 1, z: 0 }, perspective: 0.35 }}>
-          <ZStack key="swap" alignment="topLeading" animation={{ animation: Animation.linear(0.01).delay(HALF), value: card.view }}>
-            <ZStack key="shown" alignment="topLeading" frame={whole} opacity={front ? 1 : 0}>{side}</ZStack>
-          </ZStack>
+      <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" animation={{ animation: curve, value: card.view }}>
+        <ZStack key="turn" alignment="topLeading" frame={whole} scaleEffect={{ x: front ? 1 : EDGE, y: 1, anchor: "center" }}>
+          {side}
+          <Rectangle key="shade" fill="black" frame={{ width, height }} opacity={front ? 0 : 0.45} />
         </ZStack>
       </ZStack>
     )

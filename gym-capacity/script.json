@@ -1,7 +1,7 @@
 {
   "name": "Gym Capacity",
   "description": "Live capacity and hours for UCLA's John Wooden Center, BFIT and Drake Stadium.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "entry": "index.tsx",
   "icon": "dumbbell.fill",
   "color": "rgba(39, 116, 174, 1)"
