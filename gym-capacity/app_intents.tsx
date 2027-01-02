@@ -1,4 +1,4 @@
-// Build 1.3.7 | Posted 1:44 AM, Jan 2, 2027
+// Build 1.3.8 | Posted 1:56 AM, Jan 2, 2027
 import { AppIntentManager, AppIntentProtocol, Widget } from "scripting"
 import { markTap, noteTap, readState, saveState, wantNumbers } from "./state"
 
@@ -10,7 +10,7 @@ export const FlipIntent = AppIntentManager.register({
     const view = readState().view
     saveState({ view: { ...view, [size]: view[size] ? 0 : 1 } })
     markTap()
-    // iOS redraws the tapped card by itself. Asking again would draw it twice, in the middle of the slide.
+    // iOS redraws the tapped card by itself, so there is no need to ask.
   },
 })
 

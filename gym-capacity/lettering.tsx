@@ -1,4 +1,4 @@
-// Build 1.3.7 | Posted 1:44 AM, Jan 2, 2027
+// Build 1.3.8 | Posted 1:56 AM, Jan 2, 2027
 import { Path, Script, Widget } from "scripting"
 import { pictureOf } from "./raster"
 import type { Area, Order } from "./raster"
