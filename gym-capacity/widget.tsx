@@ -1,4 +1,4 @@
-// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
+// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
 import { HStack, Spacer, Text, VStack, Widget } from "scripting"
 import { prepareCard } from "./card"
 import { cardOf } from "./layout"
@@ -24,11 +24,12 @@ async function main() {
   if (step === "load" || (step === "none" && !justTapped() && isStale())) await refreshData().catch(() => false)
   const now = Date.now(), state = readState(), { width, height } = Widget.displaySize
   const soon = step === "spin" || step === "wait" // the new numbers are still to come
-  const view = size ? await prepareCard({ state, now, size, width, height }) : <LockScreen state={state} now={now} />
+  const hurry = soon || (step === "none" && justTapped())
+  const { view, ready } = size ? prepareCard({ state, now, size, width, height, hurry }) : { view: <LockScreen state={state} now={now} />, ready: true }
   if (step === "spin") noteDraw("bear", Widget.family, began)
   else if (justTapped()) noteDraw("card", Widget.family, began)
   Widget.present(view, {
-    policy: "after", date: new Date(soon ? now + 2000 : nextChange(state, now)),
+    policy: "after", date: new Date(soon ? now + 2000 : hurry && !ready ? now + 11000 : nextChange(state, now)),
   })
 }
 

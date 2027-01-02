@@ -1,8 +1,8 @@
-// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
+// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
 import { Button, Canvas, Image, Rectangle, SVG, Text, ZStack } from "scripting"
 import { FlipIntent, RefreshIntent } from "./app_intents"
 import { cardOf } from "./layout"
-import { fileOf, layersOf } from "./lettering"
+import { fileOf, layersOf, saveSides } from "./lettering"
 import type { Layer } from "./lettering"
 import { BUILD } from "./state"
 import type { Size } from "./state"
@@ -15,12 +15,15 @@ function At({ x, y, children }: { key?: string; x: number; y: number; children: 
   return <ZStack alignment="topLeading" offset={{ x, y }}>{children}</ZStack>
 }
 
-type Props = { state: any; now: number; size: Size; width: number; height: number }
+type Props = { state: any; now: number; size: Size; width: number; height: number; hurry: boolean }
 
 // Everything is ready before the card is shown, because a widget stops running right after
-export async function prepareCard({ state, now, size, width, height }: Props) {
-  const card = cardOf(state, now, size, width, height), v = card.big ? 0 : card.view // only the side that shows
-  return <GymCard card={card} layers={layersOf(card.pictures(v), card.words(v))} size={size} width={width} height={height} />
+// In a hurry (after a tap) it takes what is saved. Otherwise it first saves both sides for the next tap.
+export function prepareCard({ state, now, size, width, height, hurry }: Props) {
+  const card = cardOf(state, now, size, width, height), v = card.big ? 0 : card.view
+  if (!hurry) saveSides((card.big ? [0] : [0, 1]).map(v => card.words(v)))
+  const { layers, ready } = layersOf(card.words(v))
+  return { ready, view: <GymCard card={card} layers={layers} size={size} width={width} height={height} /> }
 }
 
 export function GymCard({ card, layers, size, width, height }: { card: any; layers: Layer[] | null; size: Size; width: number; height: number }) {
@@ -63,7 +66,9 @@ export function GymCard({ card, layers, size, width, height }: { card: any; laye
       {layers
         ? layers.map((l, i) => (
           <ZStack key={"layer" + i} alignment="topLeading" offset={{ x: l.x, y: l.y }}>
-            <SVG code={l.code} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />
+            {l.file
+              ? <Image key="picture" filePath={l.file} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />
+              : <SVG key="picture" code={l.code!} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />}
           </ZStack>
         ))
         : <Canvas opaque={false} frame={{ width, height }} draw={card.words(v).draw} />}

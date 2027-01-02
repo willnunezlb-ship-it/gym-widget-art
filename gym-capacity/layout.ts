@@ -1,4 +1,4 @@
-// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
+// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
 // @ts-nocheck
 // Where everything stands on a card of a given size.
 import { H0, W0, penOf, words } from "./drawing"
@@ -15,7 +15,8 @@ export function cardOf(state, now, size, w, h) { // all that the screen code nee
       : [{ file: file(v ? d.drake.pic : d.scene.pic), dark: shut(v), x: 0, y: 0, w, h }],
     words: v => { // paint writes with any pen, draw with the one over the app's canvas
       const paint = c => { c.translate(lx, ly); c.scale(f, f); words(c, { ...d, view: v }); };
-      return { width: w, height: h, paint, draw: ctx => paint(penOf(ctx)) };
+      const { pic, k: ink, ...drake } = d.drake; // the key holds all that the words show, so the same words share one picture
+      return { key: JSON.stringify([size, v, w, h, d.scene.arch, d.gyms, d.why, drake, d.track, d.none, d.note, d.both]), width: w, height: h, paint, draw: ctx => paint(penOf(ctx)) };
     },
     bear: v => ({ x: lx + pawOf(v).x * f, y: ly + pawOf(v).y * f, w: 24 * f, h: 23 * f }),
     gyms: d.gyms.map(g => ({ name: g.name, text: g.pct != null ? g.pct + "%" : g.open ? "Open" : "Closed" })), drake: d.drake.open ? "Open" : "Closed",

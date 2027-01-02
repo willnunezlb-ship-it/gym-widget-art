@@ -1,6 +1,6 @@
-// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
+// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
 // What the phone remembers between two drawings. Small on purpose: a tap loads this.
-export const BUILD = "1.3.5" // the same number as in script.json
+export const BUILD = "1.3.6" // the same number as in script.json
 export type Size = "small" | "medium" | "large"
 type State = { counts: any[] | null; hours: Record<string, string> | null; down: Record<string, boolean>; view: Record<string, number>; spin: number }
 

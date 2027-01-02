@@ -1,4 +1,4 @@
-// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
+// Build 1.3.6 | Posted 1:37 AM, Jan 2, 2027
 import { AppIntentManager, AppIntentProtocol, Widget } from "scripting"
 import { markTap, noteTap, readState, saveState, wantNumbers } from "./state"
 
