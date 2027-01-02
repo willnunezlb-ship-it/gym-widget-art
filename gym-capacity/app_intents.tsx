@@ -8,7 +8,7 @@ export const FlipIntent = AppIntentManager.register({
     const view = readState().view
     saveState({ view: { ...view, [size]: view[size] ? 0 : 1 } })
     markTap()
-    // iOS redraws the tapped card by itself. Asking again would draw it twice, in the middle of the turn.
+    // iOS redraws the tapped card by itself. Asking again would draw it twice, in the middle of the slide.
   },
 })
 

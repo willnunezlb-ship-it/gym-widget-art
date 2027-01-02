@@ -4,8 +4,7 @@ import { cardOf } from "./layout"
 import { fileOf, sideOf } from "./lettering"
 import type { Size } from "./state"
 
-const NAVY = "#0B1E45", HALF = 0.3 // seconds for half a turn
-const EDGE = 0.0001 // how wide a side is when it is seen from its edge: too thin to show
+const NAVY = "#0B1E45", SLIDE = 0.45 // seconds
 const box = (width: number, height: number) => ({ width, height, alignment: "topLeading" as const })
 
 // Puts a view at x, y without moving anything else
@@ -25,20 +24,13 @@ export async function prepareCard({ state, now, size, width, height }: Props) {
 export function GymCard({ card, sides, size, width, height }: { card: any; sides: (string | null)[]; size: Size; width: number; height: number }) {
   const whole = box(width, height), bear = card.bear(card.view)
 
-  // A turn has two halves. The side that was showing narrows to its edge, and then the other one opens from there.
-  // It is made of flat movements only, like the bear's spin, because a widget doesn't play a turn in 3D.
-  const turn = (v: 0 | 1, side: any) => {
-    const front = card.view === v
-    const curve = front ? Animation.easeOut(HALF).delay(HALF) : Animation.easeIn(HALF)
-    return (
-      <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" animation={{ animation: curve, value: card.view }}>
-        <ZStack key="turn" alignment="topLeading" frame={whole} scaleEffect={{ x: front ? 1 : EDGE, y: 1, anchor: "center" }}>
-          {side}
-          <Rectangle key="shade" fill="black" frame={{ width, height }} opacity={front ? 0 : 0.45} />
-        </ZStack>
-      </ZStack>
-    )
-  }
+  // A tap slides this side out of the top while the other one slides up from the bottom, both at once.
+  // This is iOS's own push. The side that comes in is a new view, and the one that leaves is taken away.
+  const slide = (v: 0 | 1) => card.view === v ? (
+    <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" frame={whole} transition={Transition.pushFrom("bottom")}>
+      {face(v)}
+    </ZStack>
+  ) : null
 
   // A side is one picture with the bear on it
   const face = (v: 0 | 1) => {
@@ -77,8 +69,12 @@ export function GymCard({ card, sides, size, width, height }: { card: any; sides
 
   return (
     <ZStack alignment="topLeading" frame={whole} clipped widgetBackground={NAVY}>
-      {card.big ? face(0) : turn(0, face(0))}
-      {card.big ? null : turn(1, face(1))}
+      {card.big ? face(0) : (
+        <ZStack key="stage" alignment="topLeading" frame={whole} clipped animation={{ animation: Animation.smooth({ duration: SLIDE }), value: card.view }}>
+          {slide(0)}
+          {slide(1)}
+        </ZStack>
+      )}
       {card.big ? null : (
         <Button key="flip" intent={FlipIntent({ size })} buttonStyle="plain" accessibilityLabel={card.label(card.view) + (card.view ? ". Show the gyms" : ". Show Drake Stadium")}>
           {tap(width, height)}
