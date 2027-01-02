@@ -1,0 +1,8 @@
+{
+  "name": "Instant Test",
+  "description": "A separate test for the Gym Capacity widget. Safe to delete.",
+  "version": "1.0.0",
+  "entry": "index.tsx",
+  "icon": "hand.tap.fill",
+  "color": "rgba(120, 120, 120, 1)"
+}
