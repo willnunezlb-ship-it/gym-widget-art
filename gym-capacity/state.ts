@@ -1,6 +1,6 @@
-// Build 1.3.4 | Posted 1:16 AM, Jan 2, 2027
+// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
 // What the phone remembers between two drawings. Small on purpose: a tap loads this.
-export const BUILD = "1.3.4" // the same number as in script.json
+export const BUILD = "1.3.5" // the same number as in script.json
 export type Size = "small" | "medium" | "large"
 type State = { counts: any[] | null; hours: Record<string, string> | null; down: Record<string, boolean>; view: Record<string, number>; spin: number }
 
@@ -33,26 +33,26 @@ export function nextStep(size: string): "spin" | "load" | "wait" | "none" {
   return "load"
 }
 
-// The stopwatch for a bear tap. It only writes down times, and index.tsx shows them.
+// The stopwatch for both taps. It only writes down times, and index.tsx shows them.
 const BOOT = Date.now() // this file loads first, before the drawing code
-const TAPS = "gym.timer.taps", DRAWS = "gym.timer.draws.", SHOWN = 3
+const TIMER = "gym.timer." + BUILD + ".", SHOWN = 3
 const FAMILIES: Record<string, string> = { systemSmall: "Small", systemMedium: "Medium", systemLarge: "Large" }
-type Tap = { boot: number; began: number; done: number }
+export type Tapped = "bear" | "card"
+type Tap = { began: number; done: number }
 type Draw = { boot: number; began: number; ready: number }
-function add(key: string, entry: Tap | Draw) { Storage.set(key, [entry, ...(Storage.get<any[]>(key) ?? [])].slice(0, 8)) }
-export function noteTap(began: number) { try { add(TAPS, { boot: BOOT, began, done: Date.now() }) } catch {} }
-export function noteDraw(family: string, began: number) { try { add(DRAWS + family, { boot: BOOT, began, ready: Date.now() }) } catch {} }
-export function timerText(): string | null {
-  const taps = (Storage.get<Tap[]>(TAPS) ?? []).slice(0, SHOWN)
-  if (!taps.length) return null
-  return taps.map((t, i) => {
-    const until = i ? taps[i - 1].began : Infinity, lines = ["Tap " + (i + 1) + (i ? "" : " (newest)"), "Tap code: load " + (t.began - t.boot) + ", run " + (t.done - t.began)]
-    for (const family in FAMILIES) {
-      const d = (Storage.get<Draw[]>(DRAWS + family) ?? []).find(d => d.ready >= t.began && d.ready < until && d.ready - t.began < 60000)
-      if (d) lines.push(FAMILIES[family] + ": wait " + (d.boot - t.done) + ", load " + (d.began - d.boot) + ", draw " + (d.ready - d.began) + ", total " + (d.ready - t.began))
+function add(key: string, entry: Tap | Draw) { Storage.set(key, [entry, ...(Storage.get<any[]>(key) ?? [])].slice(0, 12)) }
+export function noteTap(what: Tapped, began: number) { try { add(TIMER + what, { began, done: Date.now() }) } catch {} }
+export function noteDraw(what: Tapped, family: string, began: number) { try { add(TIMER + what + "." + family, { boot: BOOT, began, ready: Date.now() }) } catch {} }
+export function timerText(what: Tapped): string | null {
+  const taps = Storage.get<Tap[]>(TIMER + what) ?? [], lines: string[] = []
+  taps.slice(0, SHOWN).forEach((t, i) => {
+    const until = i ? taps[i - 1].began : Infinity
+    for (const family in FAMILIES) { // the first redraw after the tap is the one that it waited for
+      const d = (Storage.get<Draw[]>(TIMER + what + "." + family) ?? []).filter(d => d.ready >= t.began && d.ready < until && d.ready - t.began < 10000).pop()
+      if (d) lines.push(FAMILIES[family] + " " + (i + 1) + ": wait " + (d.boot - t.done) + ", load " + (d.began - d.boot) + ", draw " + (d.ready - d.began) + ", total " + (d.ready - t.began))
     }
-    return lines.join("\n")
-  }).join("\n\n")
+  })
+  return lines.length ? lines.join("\n") : null
 }
 
 // How writing the words as pictures last went, for each place and size

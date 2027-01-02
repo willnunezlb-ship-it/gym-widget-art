@@ -1,4 +1,4 @@
-// Build 1.3.4 | Posted 1:16 AM, Jan 2, 2027
+// Build 1.3.5 | Posted 1:24 AM, Jan 2, 2027
 import { Button, Canvas, Image, Rectangle, SVG, Text, ZStack } from "scripting"
 import { FlipIntent, RefreshIntent } from "./app_intents"
 import { cardOf } from "./layout"
@@ -51,17 +51,21 @@ export function GymCard({ card, layers, size, width, height }: { card: any; laye
     )
   }
 
-  // The layers are pictures. Only if they couldn't be written are the dark layer and the words drawn live.
+  // The layers are pictures. Only if they couldn't be written are the words drawn live.
   const parts = (v: 0 | 1) => (
     <ZStack key="parts" alignment="topLeading" frame={whole}>
       {card.pictures(v).map((p: any, i: number) => (
         <ZStack key={"part" + i} alignment="topLeading" offset={{ x: p.x, y: p.y }}>
           <Image filePath={fileOf(p.file)} resizable scaleToFill frame={{ width: p.w, height: p.h }} clipped contentTransition="identity" widgetAccentedRenderingMode="desaturated" />
-          {p.dark && !layers ? <Rectangle fill="rgba(0, 0, 0, 0.4)" frame={{ width: p.w, height: p.h }} /> : null}
+          {p.dark ? <Image filePath={fileOf("black.png")} resizable frame={{ width: p.w, height: p.h }} contentTransition="identity" widgetAccentedRenderingMode="fullColor" /> : null}
         </ZStack>
       ))}
       {layers
-        ? layers.map((l, i) => <SVG key={"layer" + i} code={l.code} resizable frame={{ width, height }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />)
+        ? layers.map((l, i) => (
+          <ZStack key={"layer" + i} alignment="topLeading" offset={{ x: l.x, y: l.y }}>
+            <SVG code={l.code} resizable frame={{ width: l.w, height: l.h }} contentTransition="identity" widgetAccentedRenderingMode={l.look} />
+          </ZStack>
+        ))
         : <Canvas opaque={false} frame={{ width, height }} draw={card.words(v).draw} />}
     </ZStack>
   )
