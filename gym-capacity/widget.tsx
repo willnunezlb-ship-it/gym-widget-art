@@ -1,9 +1,9 @@
-// Build 1.3.1 | Posted 8:27 PM, Jan 1, 2027
+// Build 1.3.2 | Posted 12:29 AM, Jan 2, 2027
 import { HStack, Spacer, Text, VStack, Widget } from "scripting"
 import { prepareCard } from "./card"
 import { cardOf } from "./layout"
 import { nextChange, refreshData } from "./load"
-import { isStale, justTapped, nextStep, readState } from "./state"
+import { isStale, justTapped, nextStep, noteDraw, readState } from "./state"
 import type { Size } from "./state"
 
 const SIZES: Record<string, Size> = {
@@ -18,12 +18,14 @@ function LockScreen({ state, now }: { state: any; now: number }) {
 }
 
 async function main() {
+  const began = Date.now()
   // A tap only has to redraw. Everything else gets new counts and hours first.
   const size = SIZES[Widget.family], step = nextStep(Widget.family)
   if (step === "load" || (step === "none" && !justTapped() && isStale())) await refreshData().catch(() => false)
   const now = Date.now(), state = readState(), { width, height } = Widget.displaySize
   const soon = step === "spin" || step === "wait" // the new numbers are still to come
   const view = size ? await prepareCard({ state, now, size, width, height }) : <LockScreen state={state} now={now} />
+  if (step === "spin") noteDraw(Widget.family, began)
   Widget.present(view, {
     policy: "after", date: new Date(soon ? now + 2000 : nextChange(state, now)),
   })

@@ -1,4 +1,4 @@
-// Build 1.3.1 | Posted 8:27 PM, Jan 1, 2027
+// Build 1.3.2 | Posted 12:29 AM, Jan 2, 2027
 import { Button, Canvas, Image, Rectangle, ZStack } from "scripting"
 import { FlipIntent, RefreshIntent } from "./app_intents"
 import { cardOf } from "./layout"
@@ -26,9 +26,9 @@ export function GymCard({ card, sides, size, width, height }: { card: any; sides
   const whole = box(width, height), bear = card.bear(card.view)
 
   // A tap slides this side out of the top while the other one slides up from the bottom, both at once.
-  // This is iOS's own push. The side that comes in is a new view, and the one that leaves is taken away.
+  // Both stay solid and edge to edge. iOS's own push also fades them, which dims them toward the navy behind.
   const slide = (v: 0 | 1) => card.view === v ? (
-    <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" frame={whole} transition={Transition.pushFrom("bottom")}>
+    <ZStack key={v ? "drake" : "gyms"} alignment="topLeading" frame={whole} transition={Transition.asymmetric(Transition.move("bottom"), Transition.move("top"))}>
       {face(v)}
     </ZStack>
   ) : null

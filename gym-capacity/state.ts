@@ -1,4 +1,4 @@
-// Build 1.3.1 | Posted 8:27 PM, Jan 1, 2027
+// Build 1.3.2 | Posted 12:29 AM, Jan 2, 2027
 // What the phone remembers between two drawings. Small on purpose: a tap loads this.
 export type Size = "small" | "medium" | "large"
 type State = { counts: any[] | null; hours: Record<string, string> | null; down: Record<string, boolean>; view: Record<string, number>; spin: number }
@@ -30,4 +30,26 @@ export function nextStep(size: string): "spin" | "load" | "wait" | "none" {
   if (tap > w.at && Date.now() - tap < 3000) return "wait" // the card was flipped meanwhile: that comes first
   Storage.set(WANTED, { ...w, tried: true })
   return "load"
+}
+
+// The stopwatch for a bear tap. It only writes down times, and index.tsx shows them.
+const BOOT = Date.now() // this file loads first, before the drawing code
+const TAPS = "gym.timer.taps", DRAWS = "gym.timer.draws.", SHOWN = 3
+const FAMILIES: Record<string, string> = { systemSmall: "Small", systemMedium: "Medium", systemLarge: "Large" }
+type Tap = { boot: number; began: number; done: number }
+type Draw = { boot: number; began: number; ready: number }
+function add(key: string, entry: Tap | Draw) { Storage.set(key, [entry, ...(Storage.get<any[]>(key) ?? [])].slice(0, 8)) }
+export function noteTap(began: number) { try { add(TAPS, { boot: BOOT, began, done: Date.now() }) } catch {} }
+export function noteDraw(family: string, began: number) { try { add(DRAWS + family, { boot: BOOT, began, ready: Date.now() }) } catch {} }
+export function timerText(): string | null {
+  const taps = (Storage.get<Tap[]>(TAPS) ?? []).slice(0, SHOWN)
+  if (!taps.length) return null
+  return taps.map((t, i) => {
+    const until = i ? taps[i - 1].began : Infinity, lines = ["Tap " + (i + 1) + (i ? "" : " (newest)"), "Tap code: load " + (t.began - t.boot) + ", run " + (t.done - t.began)]
+    for (const family in FAMILIES) {
+      const d = (Storage.get<Draw[]>(DRAWS + family) ?? []).find(d => d.ready >= t.began && d.ready < until && d.ready - t.began < 60000)
+      if (d) lines.push(FAMILIES[family] + ": wait " + (d.boot - t.done) + ", load " + (d.began - d.boot) + ", draw " + (d.ready - d.began) + ", total " + (d.ready - t.began))
+    }
+    return lines.join("\n")
+  }).join("\n\n")
 }
