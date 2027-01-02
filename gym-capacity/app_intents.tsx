@@ -8,7 +8,7 @@ export const FlipIntent = AppIntentManager.register({
     const view = readState().view
     saveState({ view: { ...view, [size]: view[size] ? 0 : 1 } })
     markTap()
-    Widget.reloadAll()
+    // iOS redraws the tapped card by itself. Asking again would draw it twice, in the middle of the turn.
   },
 })
 
@@ -19,6 +19,6 @@ export const RefreshIntent = AppIntentManager.register({
     // Nothing slow here, because iOS waits for the end of this before it redraws
     saveState({ spin: (readState().spin ?? 0) + 1 })
     wantNumbers()
-    Widget.reloadAll()
+    Widget.reloadAll() // the second redraw is the one that loads the new numbers
   },
 })
