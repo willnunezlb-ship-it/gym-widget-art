@@ -1,4 +1,4 @@
-// Build 1.3.2 | Posted 12:29 AM, Jan 2, 2027
+// Build 1.3.3 | Posted 12:59 AM, Jan 2, 2027
 import { HStack, Spacer, Text, VStack, Widget } from "scripting"
 import { prepareCard } from "./card"
 import { cardOf } from "./layout"

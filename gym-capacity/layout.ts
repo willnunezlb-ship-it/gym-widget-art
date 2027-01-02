@@ -1,4 +1,4 @@
-// Build 1.3.2 | Posted 12:29 AM, Jan 2, 2027
+// Build 1.3.3 | Posted 12:59 AM, Jan 2, 2027
 // @ts-nocheck
 // Where everything stands on a card of a given size.
 import { H0, W0, penOf, words } from "./drawing"

@@ -1,8 +1,9 @@
-// Build 1.3.2 | Posted 12:29 AM, Jan 2, 2027
-import { Button, Canvas, Image, Rectangle, ZStack } from "scripting"
+// Build 1.3.3 | Posted 12:59 AM, Jan 2, 2027
+import { Button, Canvas, Image, Rectangle, Text, ZStack } from "scripting"
 import { FlipIntent, RefreshIntent } from "./app_intents"
 import { cardOf } from "./layout"
 import { fileOf, sideOf } from "./lettering"
+import { BUILD } from "./state"
 import type { Size } from "./state"
 
 const NAVY = "#0B1E45", SLIDE = 0.45 // seconds
@@ -39,12 +40,12 @@ export function GymCard({ card, sides, size, width, height }: { card: any; sides
     return (
       <ZStack key="side" alignment="topLeading" frame={whole}>
         {sides[v]
-          ? <Image key="picture" filePath={sides[v]!} resizable frame={{ width, height }} contentTransition="identity" widgetAccentedRenderingMode="fullColor" />
+          ? <Image key="picture" filePath={sides[v]!} resizable frame={{ width, height }} contentTransition="identity" widgetAccentedRenderingMode="desaturated" />
           : parts(v)}
         {size === "small" ? null : (
           <ZStack key="bear" alignment="topLeading" offset={{ x: paw.x, y: paw.y }}>
             <ZStack key="spin" animation={{ animation: Animation.easeOut(0.6), value: card.spin }}>
-              <Image key="paw" filePath={fileOf("bear.png")} resizable frame={{ width: paw.w, height: paw.h }} rotationEffect={360 * card.spin} widgetAccentedRenderingMode="fullColor" />
+              <Image key="paw" filePath={fileOf("bear.png")} resizable frame={{ width: paw.w, height: paw.h }} rotationEffect={360 * card.spin} widgetAccentedRenderingMode="desaturated" />
             </ZStack>
           </ZStack>
         )}
@@ -57,7 +58,7 @@ export function GymCard({ card, sides, size, width, height }: { card: any; sides
     <ZStack key="parts" alignment="topLeading" frame={whole}>
       {card.pictures(v).map((p: any, i: number) => (
         <ZStack key={"part" + i} alignment="topLeading" offset={{ x: p.x, y: p.y }}>
-          <Image filePath={fileOf(p.file)} resizable scaleToFill frame={{ width: p.w, height: p.h }} clipped widgetAccentedRenderingMode="fullColor" />
+          <Image filePath={fileOf(p.file)} resizable scaleToFill frame={{ width: p.w, height: p.h }} clipped widgetAccentedRenderingMode="desaturated" />
           {p.dark ? <Rectangle fill="rgba(0, 0, 0, 0.4)" frame={{ width: p.w, height: p.h }} /> : null}
         </ZStack>
       ))}
@@ -76,6 +77,11 @@ export function GymCard({ card, sides, size, width, height }: { card: any; sides
           {slide(1)}
         </ZStack>
       )}
+      {/* Only while we're changing things: take this block out at the end */}
+      <ZStack key="build" alignment="bottomTrailing" frame={{ width, height, alignment: "bottomTrailing" }} offset={{ x: -18, y: -5 }}>
+        <Text font={9} fontWeight="bold" foregroundStyle="black" offset={{ x: 0.7, y: 0.7 }}>{BUILD}</Text>
+        <Text font={9} fontWeight="bold" foregroundStyle="white">{BUILD}</Text>
+      </ZStack>
       {card.big ? null : (
         <Button key="flip" intent={FlipIntent({ size })} buttonStyle="plain" accessibilityLabel={card.label(card.view) + (card.view ? ". Show the gyms" : ". Show Drake Stadium")}>
           {tap(width, height)}
