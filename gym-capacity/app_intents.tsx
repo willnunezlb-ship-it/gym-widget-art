@@ -1,0 +1,24 @@
+import { AppIntentManager, AppIntentProtocol, Widget } from "scripting"
+import { markTap, readState, saveState, wantNumbers } from "./state"
+
+export const FlipIntent = AppIntentManager.register({
+  name: "GymFlipIntent",
+  protocol: AppIntentProtocol.AppIntent,
+  perform: async ({ size }: { size: string }) => {
+    const view = readState().view
+    saveState({ view: { ...view, [size]: view[size] ? 0 : 1 } })
+    markTap()
+    Widget.reloadAll()
+  },
+})
+
+export const RefreshIntent = AppIntentManager.register({
+  name: "GymRefreshIntent",
+  protocol: AppIntentProtocol.AppIntent,
+  perform: async () => {
+    // Nothing slow here, because iOS waits for the end of this before it redraws
+    saveState({ spin: (readState().spin ?? 0) + 1 })
+    wantNumbers()
+    Widget.reloadAll()
+  },
+})
